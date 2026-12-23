@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Te lo comiste 0880</title>
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="tablet.css">
+  <script src="tablet.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img class="brand-logo" src="logo.jpg" alt="Logo de Te lo comiste 0880" width="68" height="68">
+      <div><h1>Te lo comiste <span>0880</span></h1><p class="tagline">Sabor con código</p></div>
+    </div>
+    <div class="header-status">
+      <p id="status" role="status">Iniciando…</p>
+      <button id="sync" type="button">Sincronizar</button>
+    </div>
+  </header>
+  <nav class="navigation" aria-label="Secciones">
+    <button id="show-home" type="button" aria-current="page">Inicio</button>
+    <button id="show-sales" type="button">Ventas</button>
+    <button id="show-inventory" type="button">Inventario</button>
+    <button id="show-recipes" type="button">Recetas</button>
+    <button id="show-history" type="button">Historial de ventas</button>
+    <button id="show-cash" type="button">Caja</button>
+  </nav>
+  <section id="setup" class="setup" hidden>
+    <h2>Autorizar tablet</h2>
+    <p>Introduce la clave configurada en la PC. La primera descarga necesita conexión.</p>
+    <form id="setup-form">
+      <label for="token">Clave del dispositivo</label>
+      <input id="token" type="password" minlength="8" autocomplete="off" required>
+      <button type="submit">Guardar y conectar</button>
+    </form>
+  </section>
+  <section id="home" class="home" aria-labelledby="home-title">
+    <div class="home-hero">
+      <img class="home-logo" src="logo.jpg" alt="" width="130" height="130">
+      <div>
+        <h2 id="home-title">Panel principal</h2>
+        <p>Elige un apartado para trabajar con el sistema de la PC.</p>
+      </div>
+    </div>
+    <div class="home-grid">
+      <button class="home-card" type="button" data-section="sales" data-tone="sales">
+        <span class="icon" aria-hidden="true">🧾</span>
+        <strong>Ventas</strong><span>Registrar ventas y consultar las pendientes.</span>
+      </button>
+      <button class="home-card" type="button" data-section="inventory" data-tone="inventory">
+        <span class="icon" aria-hidden="true">📦</span>
+        <strong>Inventario</strong><span>Consultar los ingredientes de la PC.</span>
+      </button>
+      <button class="home-card" type="button" data-section="history" data-tone="history">
+        <span class="icon" aria-hidden="true">📜</span>
+        <strong>Historial de ventas</strong><span>Consultar las ventas registradas en la PC.</span>
+      </button>
+      <button class="home-card" type="button" data-section="recipes" data-tone="recipes">
+        <span class="icon" aria-hidden="true">📖</span>
+        <strong>Recetas</strong><span>Crear platos del menú con sus ingredientes del inventario.</span>
+      </button>
+      <button class="home-card" type="button" data-section="cash" data-tone="cash">
+        <span class="icon" aria-hidden="true">💵</span>
+        <strong>Caja</strong><span>Abrir y cerrar el turno compartido.</span>
+      </button>
+    </div>
+  </section>
+  <main hidden>
+    <section class="products">
+      <div class="section-title"><h2>Productos</h2><input id="search" type="search" placeholder="Buscar producto" aria-label="Buscar producto"></div>
+      <p id="catalog-info"></p>
+      <div id="category-filter" class="category-filter" role="group" aria-label="Secciones del menú"></div>
+      <div id="product-list" class="product-list"></div>
+    </section>
+    <section class="cart">
+      <h2>Venta actual</h2>
+      <div id="cart-list"></div>
+      <div class="totals">
+        <p>Subtotal <strong id="subtotal">RD$ 0.00</strong></p>
+        <p class="total">Total <strong id="total">RD$ 0.00</strong></p>
+      </div>
+      <button id="save-sale" type="button" disabled>Cobrar venta</button>
+      <p>La venta se guarda en la tablet y se envía al recuperar la conexión.</p>
+      <section id="receipt" class="receipt" hidden aria-labelledby="receipt-title">
+        <div class="receipt-heading">
+          <div class="receipt-brand">
+            <img src="logo.jpg" alt="" width="50" height="50">
+            <div><span>TE LO COMISTE 0880</span><h3 id="receipt-title">Última venta</h3></div>
+          </div>
+        </div>
+        <div id="receipt-details"></div>
+        <p class="receipt-note">Comprobante no fiscal. La venta puede estar pendiente de sincronización.</p>
+        <button id="print-receipt" type="button">Imprimir comprobante</button>
+      </section>
+      <dialog id="payment-dialog" aria-labelledby="payment-title">
+        <form id="payment-form" novalidate>
+          <div class="payment-header">
+            <div><span class="payment-eyebrow">FINALIZAR VENTA</span><h2 id="payment-title">¿Cómo te pagan?</h2></div>
+            <button id="cancel-payment" class="payment-close" type="button" aria-label="Cerrar">×</button>
+          </div>
+          <div class="payment-total"><span>Total a cobrar</span><strong id="payment-total">RD$ 0.00</strong></div>
+          <p id="payment-warning" class="payment-warning" role="status" hidden>El servidor necesita actualizarse. La venta quedará pendiente hasta compilar y reiniciar el servidor.</p>
+          <fieldset id="payment-methods">
+            <legend>Selecciona un método de pago</legend>
+            <div class="payment-options">
+              <label><input type="radio" name="payment-method" value="Efectivo"><span>Efectivo</span></label>
+              <label><input type="radio" name="payment-method" value="Tarjeta"><span>Tarjeta</span></label>
+              <label><input type="radio" name="payment-method" value="Transferencia"><span>Transferencia</span></label>
+            </div>
+          </fieldset>
+          <div id="cash-fields" hidden>
+            <label for="cash-received">Monto recibido</label>
+            <input id="cash-received" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            <p>Tu cambio <strong id="cash-change">—</strong></p>
+          </div>
+          <p id="payment-error" class="payment-error" role="alert" hidden></p>
+          <button id="confirm-payment" type="submit">Confirmar cobro</button>
+          <p class="payment-note">El método se registra como dato de la venta; no procesa pagos electrónicos.</p>
+        </form>
+      </dialog>
+    </section>
+  </main>
+  <section class="pending" hidden>
+    <h2>Ventas pendientes <span id="pending-count">0</span></h2>
+    <p id="pending-message">Las ventas pendientes deben permanecer en esta tablet hasta sincronizarse.</p>
+    <ul id="pending-list"></ul>
+  </section>
+  <section id="inventory" class="inventory" hidden>
+    <div class="section-title">
+      <h2>Inventario</h2>
+      <button id="refresh-inventory" type="button">Actualizar inventario</button>
+    </div>
+    <p id="inventory-status" role="status">Sin inventario descargado.</p>
+    <div class="search-bar">
+      <input id="inventory-search" type="search" placeholder="Buscar ingrediente por nombre, categoría, unidad o estado" aria-label="Buscar ingrediente" autocomplete="off">
+      <button id="clear-inventory-search" type="button" hidden>Borrar</button>
+    </div>
+    <p id="inventory-count" class="note" role="status"></p>
+    <div class="inventory-table-container">
+      <table class="inventory-table">
+        <caption>Ingredientes del inventario de la PC</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Categoría</th>
+            <th scope="col">Unidad de compra</th><th scope="col">Unidad de consumo</th>
+            <th scope="col">Conversión</th><th scope="col">Existencia</th>
+            <th scope="col">Costo</th><th scope="col">Mínimo</th><th scope="col">Estado</th>
+            <th scope="col">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="inventory-list"></tbody>
+      </table>
+    </div>
+    <p id="inventory-empty" hidden></p>
+    <form id="inventory-form" hidden>
+      <h3 id="inventory-edit-title">Editar ingrediente</h3>
+      <label for="inventory-name">Nombre</label>
+      <input id="inventory-name" maxlength="100" required>
+      <label for="inventory-category">Categoría</label>
+      <input id="inventory-category" maxlength="50">
+      <label for="inventory-quantity">Existencia en <span id="inventory-unit">unidades</span></label>
+      <input id="inventory-quantity" type="number" min="0" max="1000000000" step="0.0001" required>
+      <p id="inventory-quantity-note"></p>
+      <label for="inventory-minimum">Existencia mínima</label>
+      <input id="inventory-minimum" type="number" min="0" max="1000000000" step="0.0001" required>
+      <label for="inventory-cost">Costo por <span id="inventory-purchase-unit">unidad de compra</span></label>
+      <input id="inventory-cost" type="number" min="0" max="1000000000" step="0.01" required>
+      <label for="inventory-password">Contraseña de administración</label>
+      <input id="inventory-password" type="password" autocomplete="off" required>
+      <div class="inventory-actions">
+        <button id="save-inventory" type="submit">Guardar cambios</button>
+        <button id="cancel-inventory" type="button">Cancelar</button>
+      </div>
+    </form>
+    <p>La edición requiere conexión. El inventario no incluye ventas pendientes de sincronización. No se pueden agregar ni eliminar ingredientes desde aquí.</p>
+  </section>
+  <section id="recipes" class="recipes" hidden>
+    <div class="section-title">
+      <h2>Recetas</h2>
+      <div class="actions">
+        <button id="refresh-recipes" type="button">Actualizar</button>
+        <button id="new-dish" type="button">Nuevo plato</button>
+      </div>
+    </div>
+    <p id="recipes-status" role="status">Sin recetas descargadas.</p>
+    <form id="dish-form" hidden>
+      <h3>Nuevo plato del menú</h3>
+      <div class="dish-fields">
+        <label for="dish-name">Nombre del plato</label>
+        <input id="dish-name" maxlength="150" autocomplete="off" required>
+        <label for="dish-category">Sección del menú</label>
+        <input id="dish-category" list="dish-categories" maxlength="80" autocomplete="off" placeholder="Elige o escribe una sección" required>
+        <datalist id="dish-categories"></datalist>
+        <label for="dish-price">Precio (RD$)</label>
+        <input id="dish-price" type="number" min="0.01" max="1000000" step="0.01" inputmode="decimal" required>
+        <label for="dish-image">Imagen del plato (opcional)</label>
+        <div class="image-field">
+          <input id="dish-image" type="file" accept="image/*">
+          <img id="dish-image-preview" class="image-preview" alt="Vista previa de la imagen del plato" hidden>
+          <button id="dish-image-clear" type="button" hidden>Quitar imagen</button>
+        </div>
+      </div>
+      <h4>Ingredientes del inventario</h4>
+      <div class="ingredient-picker">
+        <label for="dish-ingredient-search">Buscar ingrediente</label>
+        <input id="dish-ingredient-search" type="search" placeholder="Escribe para filtrar el inventario" autocomplete="off">
+        <label for="dish-ingredient">Ingrediente</label>
+        <select id="dish-ingredient"></select>
+        <label for="dish-quantity">Cantidad a usar <span id="dish-unit"></span></label>
+        <input id="dish-quantity" type="number" min="0.0001" max="1000000" step="0.0001" inputmode="decimal">
+        <button id="add-ingredient" type="button">Agregar ingrediente</button>
+      </div>
+      <p id="dish-ingredient-note" class="note"></p>
+      <ul id="dish-ingredients" class="dish-ingredients"></ul>
+      <p id="dish-ingredients-empty" class="note">Aún no has agregado ingredientes.</p>
+      <div class="dish-fields">
+        <label for="dish-password">Contraseña de administración</label>
+        <input id="dish-password" type="password" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button id="save-dish" type="submit">Listo</button>
+        <button id="cancel-dish" type="button">Cancelar</button>
+      </div>
+    </form>
+    <form id="image-form" hidden>
+      <h3 id="image-form-title">Imagen del plato</h3>
+      <div class="dish-fields">
+        <span class="field-label">Imagen actual</span>
+        <div>
+          <img id="image-current" class="image-preview" alt="Imagen actual del plato" hidden>
+          <p id="image-current-empty" class="note">Este plato todavía no tiene imagen.</p>
+        </div>
+        <label for="image-file">Nueva imagen</label>
+        <div class="image-field">
+          <input id="image-file" type="file" accept="image/*">
+          <img id="image-new-preview" class="image-preview" alt="Vista previa de la nueva imagen" hidden>
+        </div>
+        <label for="image-password">Contraseña de administración</label>
+        <input id="image-password" type="password" autocomplete="off">
+      </div>
+      <div class="actions">
+        <button id="save-image" type="submit">Guardar imagen</button>
+        <button id="remove-image" type="button" hidden>Quitar imagen actual</button>
+        <button id="cancel-image" type="button">Cancelar</button>
+      </div>
+    </form>
+    <label for="recipes-search">Buscar plato</label>
+    <input id="recipes-search" type="search" placeholder="Nombre o sección">
+    <div id="recipes-list" class="recipes-list"></div>
+    <p id="recipes-empty" hidden></p>
+    <p class="note">Crear un plato o cambiar su imagen requiere conexión con la PC y la contraseña de administración. Al pulsar «Listo» el plato aparece en Ventas, dentro de la sección elegida. Las imágenes se guardan en la PC.</p>
+  </section>
+  <section id="history" class="history" hidden>
+    <div class="section-title">
+      <h2>Historial de ventas</h2>
+      <button id="refresh-history" type="button">Actualizar historial</button>
+    </div>
+    <p id="history-status" role="status">Sin historial descargado.</p>
+    <ul id="history-list"></ul>
+    <button id="history-more" type="button" hidden>Ver ventas anteriores</button>
+  </section>
+  <section id="cash" class="cash" hidden>
+    <div class="section-title">
+      <h2>Caja compartida</h2>
+      <button id="refresh-cash" type="button">Actualizar</button>
+    </div>
+    <p id="cash-status" role="status">Conecta con la PC para consultar la caja.</p>
+    <div id="cash-summary" class="cash-summary" hidden>
+      <p>Inicio <strong id="cash-opened">—</strong></p>
+      <p>Monto inicial <strong id="cash-opening">—</strong></p>
+      <p>Ventas en efectivo <strong id="cash-sales">—</strong></p>
+      <p>Efectivo esperado <strong id="cash-expected">—</strong></p>
+      <p id="cash-counted-row" hidden>Contado <strong id="cash-counted">—</strong></p>
+      <p id="cash-difference-row" hidden>Diferencia <strong id="cash-difference">—</strong></p>
+    </div>
+    <form id="cash-form">
+      <h3 id="cash-form-title">Abrir caja</h3>
+      <label id="cash-amount-label" for="cash-amount">Monto inicial</label>
+      <input id="cash-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" required>
+      <label for="cash-password">Contraseña de administración</label>
+      <input id="cash-password" type="password" autocomplete="off" required>
+      <button id="cash-submit" type="submit">Abrir caja</button>
+    </form>
+    <p class="note">Antes de cerrar, sincroniza las ventas pendientes de todas las tablets. Si llega una venta tardía, se actualiza el efectivo esperado del turno guardado en esa tablet.</p>
+    <h3>Últimos cierres</h3>
+    <ul id="cash-history"></ul>
+  </section>
+  <div id="message" role="alert"></div>
+</body>
+</html>

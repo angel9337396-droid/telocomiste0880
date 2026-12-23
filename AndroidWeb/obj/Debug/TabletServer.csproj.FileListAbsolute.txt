@@ -1,0 +1,12 @@
+C:\Users\Admin\source\repos\anhdv1\Restaurant-Managent-System\restaurantSystem\AndroidWeb\bin\TabletServer.exe
+C:\Users\Admin\source\repos\anhdv1\Restaurant-Managent-System\restaurantSystem\AndroidWeb\bin\TabletServer.pdb
+C:\Users\Admin\source\repos\anhdv1\Restaurant-Managent-System\restaurantSystem\AndroidWeb\obj\Debug\TabletServer.csproj.AssemblyReference.cache
+C:\Users\Admin\source\repos\anhdv1\Restaurant-Managent-System\restaurantSystem\AndroidWeb\obj\Debug\TabletServer.csproj.CoreCompileInputs.cache
+C:\Users\Admin\source\repos\anhdv1\Restaurant-Managent-System\restaurantSystem\AndroidWeb\obj\Debug\TabletServer.exe
+C:\Users\Admin\source\repos\anhdv1\Restaurant-Managent-System\restaurantSystem\AndroidWeb\obj\Debug\TabletServer.pdb
+C:\Users\Admin\.copilot\session-state\de209812-d1c8-4f02-b319-09a3987432c2\files\tablet-build\TabletServer.exe
+C:\Users\Admin\.copilot\session-state\de209812-d1c8-4f02-b319-09a3987432c2\files\tablet-build\TabletServer.pdb
+C:\Users\Admin\.copilot\session-state\de209812-d1c4-4f02-b319-09a3987432c2\files\cash-build\TabletServer.exe
+C:\Users\Admin\.copilot\session-state\de209812-d1c4-4f02-b319-09a3987432c2\files\cash-build\TabletServer.pdb
+C:\Users\Admin\.copilot\session-state\de209812-d1c8-4f02-b319-09a3987432c2\files\cash-build\TabletServer.exe
+C:\Users\Admin\.copilot\session-state\de209812-d1c8-4f02-b319-09a3987432c2\files\cash-build\TabletServer.pdb
